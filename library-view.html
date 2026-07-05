@@ -13,12 +13,12 @@
 
   <header id="site-header">
     <h1>CHENG'S KITCHEN</h1>
-    <p id="recipe-counts">Loading…</p>
-    <p><time datetime="[DATE_PLACEHOLDER]">Last updated: [DATE_PLACEHOLDER]</time></p>
+    <p id="recipe-counts"><div class="stat"><div class="n" style="color:var(--chicken)">21</div><div class="l">Chicken</div></div><div class="stat"><div class="n" style="color:var(--fish)">12</div><div class="l">Seafood</div></div><div class="stat"><div class="n" style="color:var(--mains)">9</div><div class="l">Mains</div></div><div class="stat"><div class="n" style="color:var(--sides)">13</div><div class="l">Sides</div></div><div class="stat"><div class="n" style="color:var(--inbox)">0</div><div class="l">Inbox</div></div><div class="stat"><div class="n" style="color:var(--library)">0</div><div class="l">Library</div></div> <span class="total-recipes">Total: 55</span></p>
+    <p><time datetime="2026-07-06">Last updated: 06 Jul 2026</time></p>
   </header>
 
   <details id="weekly-menu">
-    <summary id="today-summary">Loading today's menu…</summary>
+    <summary id="today-summary"><!-- TODAY_SUMMARY_PLACEHOLDER --></summary>
     <div class="menu-inner">
       <table>
         <thead><tr><th>Day</th><th>Meal</th><th>Protein</th><th>Fibre Vegetable</th><th>Side Dish</th><th>Carbohydrate / Soup</th></tr></thead>
@@ -30,67 +30,24 @@
   </details>
 
   <main id="recipe-library">
-    <!-- RECIPE SECTIONS WILL BE INJECTED HERE BY SCRIPT -->
-  </main>
-
-  <script>
-    // Dynamic recipe counts in header
-    const sections = document.querySelectorAll('#recipe-library section');
-    let total = 0, parts = [];
-    const categoryEmoticons = {
-      'Chicken': '🍗',
-      'Fish': '🐟',
-      'Mains': '🍖',
-      'Sides': '🥗'
-    };
-    sections.forEach(s => {
-      const cat = s.querySelector('h2').textContent.split('(')[0].trim().replace(/^(🍗|🐟|🍖|🥗)\s/, ''); // Remove existing emoticon for count
-      const count = s.querySelectorAll('li').length;
-      total += count;
-      const emoticon = categoryEmoticons[cat] || '';
-      parts.push(`${emoticon} ${cat} (${count})`);
-    });
-    document.getElementById('recipe-counts').textContent = parts.join(' · ') + ` — Total: ${total}`;
-
-    // Tooltip on hover / focus / touch
-    let activeTooltip = null;
-    function showTip(li) {
-      hideTip();
-      const tip = document.createElement('div');
-      tip.className = 'tooltip';
-      tip.innerHTML = `<strong>${li.dataset.summary || ''}</strong>${li.dataset.ingredients ? '<br><span class="tip-ing">Ingredients: ' + li.dataset.ingredients + '</span>' : ''}`;
-      li.appendChild(tip);
-      activeTooltip = tip;
-    }
-    function hideTip() {
-      if (activeTooltip) { activeTooltip.remove(); activeTooltip = null; }
-    }
-    document.querySelectorAll('#recipe-library li').forEach(li => {
-      li.addEventListener('mouseenter', () => showTip(li));
-      li.addEventListener('mouseleave', hideTip);
-      li.addEventListener('focusin', () => showTip(li));
-      li.addEventListener('focusout', hideTip);
-      li.addEventListener('touchstart', e => {
-        if (activeTooltip && li.contains(activeTooltip)) { hideTip(); }
-        else { e.preventDefault(); showTip(li); }
-      }, { passive: false });
-    });
-    document.addEventListener('touchstart', e => {
-      if (activeTooltip && !activeTooltip.closest('li').contains(e.target)) hideTip();
-    });
-  </script>
-
-
+    
             <div class="section">
                 <div class="sec-head">
                     <div class="dot" style="background:var(--chicken);"></div>
-                    🍗 Chicken (16)
+                    🍗 Chicken (21)
                 </div>
                 <div class="grid">
                     
                 <a href="chicken/air-fryer-fried-chicken-bigmansworld.md" class="card-link">
                     <div class="card" style="--ac: var(--chicken);">
                         <h3>Air Fryer Fried Chicken — KFC Style (The Big Man's World)</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="chicken/Ayam Penyat Chicken.md" class="card-link">
+                    <div class="card" style="--ac: var(--chicken);">
+                        <h3>Ayam Penyat Chicken</h3>
                         <div class="meta">Added: unknown</div>
                     </div>
                 </a>
@@ -105,6 +62,13 @@
                 <a href="chicken/baked-chicken-legs-wholesomeyum.md" class="card-link">
                     <div class="card" style="--ac: var(--chicken);">
                         <h3>Baked Chicken Legs (Wholesome Yum)</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="chicken/Chicken Chop with Sweet Potato.md" class="card-link">
+                    <div class="card" style="--ac: var(--chicken);">
+                        <h3>Chicken Chop with Sweet Potato</h3>
                         <div class="meta">Added: unknown</div>
                     </div>
                 </a>
@@ -130,9 +94,23 @@
                     </div>
                 </a>
                 
+                <a href="chicken/hainanese-chicken-rice.md" class="card-link">
+                    <div class="card" style="--ac: var(--chicken);">
+                        <h3>Hainanese Chicken Rice</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
                 <a href="chicken/Hainanese_Chicken_Rice_Marions_Kitchen.md" class="card-link">
                     <div class="card" style="--ac: var(--chicken);">
                         <h3>Hainanese Chicken Rice | Marion's Kitchen</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="chicken/Honey Soy Chicken.md" class="card-link">
+                    <div class="card" style="--ac: var(--chicken);">
+                        <h3>Honey Soy Chicken</h3>
                         <div class="meta">Added: unknown</div>
                     </div>
                 </a>
@@ -161,6 +139,13 @@
                 <a href="chicken/soy-sauce-chicken-wings-hkcookery.md" class="card-link">
                     <div class="card" style="--ac: var(--chicken);">
                         <h3>Soy Sauce Chicken Wings 紅燒雞翼 (The Hong Kong Cookery)</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="chicken/Steamed Chicken with Mushrooms and Dried Lily Flowers.md" class="card-link">
+                    <div class="card" style="--ac: var(--chicken);">
+                        <h3>Steamed Chicken with Mushrooms & Dried Lily Flowers</h3>
                         <div class="meta">Added: unknown</div>
                     </div>
                 </a>
@@ -206,7 +191,7 @@
             <div class="section">
                 <div class="sec-head">
                     <div class="dot" style="background:var(--fish);"></div>
-                    🐟 Fish & Seafood (10)
+                    🐟 Fish & Seafood (12)
                 </div>
                 <div class="grid">
                     
@@ -238,6 +223,13 @@
                     </div>
                 </a>
                 
+                <a href="fish/Fish Slice Soup with Prawn and Macaroni and Tofu.md" class="card-link">
+                    <div class="card" style="--ac: var(--fish);">
+                        <h3>Fish Slice Soup with Prawn and Macaroni and Tofu</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
                 <a href="fish/hamachi-kama-justonecookbook.md" class="card-link">
                     <div class="card" style="--ac: var(--fish);">
                         <h3>Hamachi Kama — Grilled Yellowtail Collar カマ塩焼き (Just One Cookbook)</h3>
@@ -255,6 +247,13 @@
                 <a href="fish/mirin-glazed-salmon-nigella.md" class="card-link">
                     <div class="card" style="--ac: var(--fish);">
                         <h3>Mirin Glazed Salmon (Nigella — Nigella Express)</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="fish/Mirin Salmon Rice Balls.md" class="card-link">
+                    <div class="card" style="--ac: var(--fish);">
+                        <h3>Mirin Salmon Rice Balls</h3>
                         <div class="meta">Added: unknown</div>
                     </div>
                 </a>
@@ -286,13 +285,20 @@
             <div class="section">
                 <div class="sec-head">
                     <div class="dot" style="background:var(--mains);"></div>
-                    🍽️ Mains (6)
+                    🍽️ Mains (9)
                 </div>
                 <div class="grid">
                     
                 <a href="mains/braised-pork-belly-hongshaorou-redhousespice.md" class="card-link">
                     <div class="card" style="--ac: var(--mains);">
                         <h3>Braised Pork Belly — Hong Shao Rou 红烧肉 (Red House Spice, Easy Version)</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="mains/Braised Pork Trotter with Egg and Mushroom.md" class="card-link">
+                    <div class="card" style="--ac: var(--mains);">
+                        <h3>Braised Pork Trotter with Egg and Mushroom</h3>
                         <div class="meta">Added: unknown</div>
                     </div>
                 </a>
@@ -328,6 +334,20 @@
                 <a href="mains/korean-beef-bulgogi-damndelicious.md" class="card-link">
                     <div class="card" style="--ac: var(--mains);">
                         <h3>Korean Beef Bulgogi (Damn Delicious)</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="mains/Natto Rice Bowl with Okra and Yam.md" class="card-link">
+                    <div class="card" style="--ac: var(--mains);">
+                        <h3>Natto Rice Bowl with Okra and Yam</h3>
+                        <div class="meta">Added: unknown</div>
+                    </div>
+                </a>
+                
+                <a href="mains/Stir Fry Mee Tai Mak with Mince Meat and Prawn.md" class="card-link">
+                    <div class="card" style="--ac: var(--mains);">
+                        <h3>Stir Fry Mee Tai Mak with Mince Meat and Prawn</h3>
                         <div class="meta">Added: unknown</div>
                     </div>
                 </a>
@@ -435,5 +455,55 @@
                 
                 </div>
             </div>
-            </body>
+            
+  </main>
+
+  <script>
+    // Dynamic recipe counts in header
+    const sections = document.querySelectorAll('#recipe-library section');
+    let total = 0, parts = [];
+    const categoryEmoticons = {
+      'Chicken': '🍗',
+      'Fish': '🐟',
+      'Mains': '🍖',
+      'Sides': '🥗'
+    };
+    sections.forEach(s => {
+      const cat = s.querySelector('h2').textContent.split('(')[0].trim().replace(/^(🍗|🐟|🍖|🥗)\s/, ''); // Remove existing emoticon for count
+      const count = s.querySelectorAll('li').length;
+      total += count;
+      const emoticon = categoryEmoticons[cat] || '';
+      parts.push(`${emoticon} ${cat} (${count})`);
+    });
+    document.getElementById('recipe-counts').textContent = parts.join(' · ') + ` — Total: ${total}`;
+
+    // Tooltip on hover / focus / touch
+    let activeTooltip = null;
+    function showTip(li) {
+      hideTip();
+      const tip = document.createElement('div');
+      tip.className = 'tooltip';
+      tip.innerHTML = `<strong>${li.dataset.summary || ''}</strong>${li.dataset.ingredients ? '<br><span class="tip-ing">Ingredients: ' + li.dataset.ingredients + '</span>' : ''}`;
+      li.appendChild(tip);
+      activeTooltip = tip;
+    }
+    function hideTip() {
+      if (activeTooltip) { activeTooltip.remove(); activeTooltip = null; }
+    }
+    document.querySelectorAll('#recipe-library li').forEach(li => {
+      li.addEventListener('mouseenter', () => showTip(li));
+      li.addEventListener('mouseleave', hideTip);
+      li.addEventListener('focusin', () => showTip(li));
+      li.addEventListener('focusout', hideTip);
+      li.addEventListener('touchstart', e => {
+        if (activeTooltip && li.contains(activeTooltip)) { hideTip(); }
+        else { e.preventDefault(); showTip(li); }
+      }, { passive: false });
+    });
+    document.addEventListener('touchstart', e => {
+      if (activeTooltip && !activeTooltip.closest('li').contains(e.target)) hideTip();
+    });
+  </script>
+
+</body>
 </html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHENG'S KITCHEN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header id="site-header">
+    <h1>CHENG'S KITCHEN</h1>
+    <p id="recipe-counts"><!-- RECIPE_COUNTS_PLACEHOLDER --></p>
+    <p><time datetime="[LAST_UPDATED_DATETIME]">Last updated: [LAST_UPDATED_TEXT]</time></p>
+  </header>
+
+  <details id="weekly-menu">
+    <summary id="today-summary"><!-- TODAY_SUMMARY_PLACEHOLDER --></summary>
+    <div class="menu-inner">
+      <table>
+        <thead><tr><th>Day</th><th>Meal</th><th>Protein</th><th>Fibre Vegetable</th><th>Side Dish</th><th>Carbohydrate / Soup</th></tr></thead>
+        <tbody>
+          <!-- WEEKLY MENU ITEMS WILL BE INJECTED HERE BY SCRIPT -->
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <main id="recipe-library">
+    <!-- RECIPE_SECTIONS_INJECTED_HERE -->
+  </main>
+
+  <script>
+    // Dynamic recipe counts in header
+    const sections = document.querySelectorAll('#recipe-library section');
+    let total = 0, parts = [];
+    const categoryEmoticons = {
+      'Chicken': '🍗',
+      'Fish': '🐟',
+      'Mains': '🍖',
+      'Sides': '🥗'
+    };
+    sections.forEach(s => {
+      const cat = s.querySelector('h2').textContent.split('(')[0].trim().replace(/^(🍗|🐟|🍖|🥗)\s/, ''); // Remove existing emoticon for count
+      const count = s.querySelectorAll('li').length;
+      total += count;
+      const emoticon = categoryEmoticons[cat] || '';
+      parts.push(`${emoticon} ${cat} (${count})`);
+    });
+    document.getElementById('recipe-counts').textContent = parts.join(' · ') + ` — Total: ${total}`;
+
+    // Tooltip on hover / focus / touch
+    let activeTooltip = null;
+    function showTip(li) {
+      hideTip();
+      const tip = document.createElement('div');
+      tip.className = 'tooltip';
+      tip.innerHTML = `<strong>${li.dataset.summary || ''}</strong>${li.dataset.ingredients ? '<br><span class="tip-ing">Ingredients: ' + li.dataset.ingredients + '</span>' : ''}`;
+      li.appendChild(tip);
+      activeTooltip = tip;
+    }
+    function hideTip() {
+      if (activeTooltip) { activeTooltip.remove(); activeTooltip = null; }
+    }
+    document.querySelectorAll('#recipe-library li').forEach(li => {
+      li.addEventListener('mouseenter', () => showTip(li));
+      li.addEventListener('mouseleave', hideTip);
+      li.addEventListener('focusin', () => showTip(li));
+      li.addEventListener('focusout', hideTip);
+      li.addEventListener('touchstart', e => {
+        if (activeTooltip && li.contains(activeTooltip)) { hideTip(); }
+        else { e.preventDefault(); showTip(li); }
+      }, { passive: false });
+    });
+    document.addEventListener('touchstart', e => {
+      if (activeTooltip && !activeTooltip.closest('li').contains(e.target)) hideTip();
+    });
+  </script>
+
+</body>
+</html>
