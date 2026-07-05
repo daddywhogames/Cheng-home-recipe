@@ -1,0 +1,16 @@
+### Weekly Menu (July 7-13, 2026)
+
+| Day | Meal | Protein | Fibre Vegetable | Side Dish | Carbohydrate / Soup |
+| :-------- | :------- | :---------------------------- | :------------------------------- | :---------------- | :--------------------------- |
+| **Monday** | Lunch | [Crispy Baked Fish Fingers](https://recipes2make.com/crispy-fish-fingers-easy-oven-baked-recipe/) | [Easy Tomato Avocado Salad](https://gimmedelicious.com/avocado-tomato-salad/) | (No Side Dish) | Steamed Sweet Corn (Carb) |
+| | Dinner | [Hainanese Chicken Rice (Marion's Kitchen)](https://www.marionskitchen.com/hainanese-chicken-rice/) | [Bok Choy Stir-Fry with Garlic](https://tasteasianfood.com/bok-choy-stir-fry/) | Sunny Side Up Egg | Plain Rice (implicit) |
+| **Tuesday** | Lunch | [Fish Slice, Tofu, Prawn Ball Soup with Veg (NEW)](https://noobcook.com/how-to-prepare-batang-fish/) | [Blanched Broccoli with Sesame Oil](https://www.justonecookbook.com/broccoli-blanched-with-sesame-oil/) | (Part of Soup) | Plain Rice (served with soup) |
+| | Dinner | [Ayam Penyet (Lennard Yeong) (NEW)](https://www.instagram.com/reel/DSCv42iD2rJ/?igsh=cGhrZnpsZG8wZzZn) | [Everyday Vegetable Stir-Fry](https://thewoksoflife.com/everyday-vegetable-stir-fry/) | Steamed Egg | Plain Rice |
+| **Wednesday** | Lunch | [Crispy Baked Chicken Drumsticks (RecipeTin)](https://www.recipetineats.com/crispy-baked-chicken-drumsticks/) | [Bok Choy Stir-Fry with Garlic](https://tasteasianfood.com/bok-choy-stir-fry/) | Steamed Sweet Corn (Side) | Roasted Sweet Potatoes (Carb) |
+| | Dinner | [Braised Pork Belly 红烧肉 (Red House Spice)](https://redhousespice.com/red-cooked-pork-belly/) | [Bok Choy Stir-Fry with Garlic](https://tasteasianfood.com/bok-choy-stir-fry/) | Egg Tofu (Simple Preparation) | Plain Rice |
+| **Thursday** | Lunch | [Japanese Teriyaki Chicken Bento (NEW)](https://yujinizakaya.com.sg/japanese-teriyaki-chicken-bento-box-recipe/) | [Blanched Broccoli with Sesame Oil](https://www.justonecookbook.com/broccoli-blanched-with-sesame-oil/) | [Easy Tomato Avocado Salad](https://gimmedelicious.com/avocado-tomato-salad/) | Japanese Rice (for rice balls) |
+| | Dinner | [Steamed Pomfret (NEW)](https://www.foodelicacy.com/teochew-style-steamed-pomfret/) | [Everyday Vegetable Stir-Fry](https://thewoksoflife.com/everyday-vegetable-stir-fry/) | Beancurd Skin (Simple Preparation) | Plain Rice + [Chinese Chicken Mushroom Soup](https://thewoksoflife.com/chinese-chicken-mushroom-soup/) |
+| **Friday** | Lunch | [Chinese Chicken Chop 西式鸡扒](https://youtu.be/kHc_DgWGQDE) | [Roasted Cauliflower with Herbes de Provence](https://claudiastable.com/roasted-purple-cauliflower/) | Sunny Side Up Egg | [Mashed Sweet Potatoes (Carb)](https://www.marthastewart.com/mashed-sweet-potatoes-recipe-11922486) |
+| | Dinner | [Crispy Fish Tacos with Fresh Mango Salsa (NEW)](https://www.realfoodwithsarah.com/crispy-fish-tacos-with-mango-salsa/) | [Blanched Broccoli with Sesame Oil](https://www.justonecookbook.com/broccoli-blanched-with-sesame-oil/) | Fresh Mango Salsa | Plain Rice |
+| **Saturday** | Soup | [Korean Seaweed Soup (Miyeok Guk) (NEW)](https://mykoreankitchen.com/korean-seaweed-soup-miyeok-guk/) | (Part of Soup) | (Part of Soup) | (Part of Soup) |
+| **Sunday** | Soup | [ABC Beetroot Soup (NEW)](https://nomadette.com/easy-abc-soup/) | (Part of Soup) | (Part of Soup) | (Part of Soup) |
