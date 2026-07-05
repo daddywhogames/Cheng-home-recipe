@@ -1,5 +1,7 @@
-<!-- Heartbeat template; comments-only content prevents scheduled heartbeat API calls. -->
+tasks:
+  - name: efficiency-audit
+    interval: 720h
+    prompt: "Run the monthly efficiency audit defined in AGENTS.md."
 
-# Keep this file empty (or with only comments) to skip heartbeat API calls.
-
-# Add tasks below when you want the agent to check something periodically.
+- Keep alerts short.
+- If nothing needs attention after all due tasks, reply HEARTBEAT_OK.
