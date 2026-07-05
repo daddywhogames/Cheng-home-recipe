@@ -258,14 +258,13 @@
   <script>
     // ── Dynamic "Today" summary ──
     const MENU = {
-      1: { day: 'Mon', meals: 'Crispy Baked Fish Fingers · Steamed Sweet Corn' },
-      2: { day: 'Tue', meals: 'Fish Slice, Tofu & Prawn Ball Soup · Plain Rice' },
-      3: { day: 'Wed', meals: 'Crispy Baked Chicken Drumsticks · Roasted Sweet Potatoes' },
-      4: { day: 'Thu', meals: 'Japanese Teriyaki Chicken Bento · Japanese Rice' },
-      5: { day: 'Fri', meals: 'Chinese Chicken Chop · Mashed Sweet Potatoes' }
+      1: { day: 'Mon', meals: 'Mince Meat & Prawn · Stir-fried Choi Sum' },
+      2: { day: 'Tue', meals: 'Fish Slice Soup + Macaroni · Steamed Green Beans' },
+      3: { day: 'Wed', meals: 'Mushroom Pasta · Roasted Cauliflower' },
+      4: { day: 'Thu', meals: 'Mirin Salmon Rice Balls · Steamed Edamame' },
+      5: { day: 'Fri', meals: 'Chicken Chop · Sweet Potato' }
     };
     function updateTodaySummary() {
-      // Use SGT (UTC+8)
       const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
       const dow = now.getDay(); // 0=Sun, 1=Mon … 6=Sat
       const entry = MENU[dow];
@@ -277,7 +276,10 @@
       }
       // Highlight today row in table
       document.querySelectorAll('#weekly-menu tbody tr').forEach((tr, i) => {
-        tr.classList.toggle('today', i === (dow === 0 ? 6 : dow - 1));
+        // Our menu starts Monday at index 0, so adjust DOW (1=Mon -> 0, 2=Tue -> 1, etc.)
+        const menuIndex = dow === 0 ? -1 : dow - 1; // Map Sunday (0) to -1 (no highlight)
+        // Each day has two rows (Lunch/Dinner), so highlight both if it's today.
+        tr.classList.toggle('today', i === (menuIndex * 2) || i === (menuIndex * 2 + 1));
       });
     }
     updateTodaySummary();
