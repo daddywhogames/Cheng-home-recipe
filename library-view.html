@@ -267,7 +267,7 @@
     };
     function updateTodaySummary() {
       const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
-      const diffTime = Math.abs(now - MENU_START_DATE);
+      const diffTime = now.getTime() - MENU_START_DATE.getTime(); // Use getTime() for millisecond comparison
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
       const el = document.getElementById('today-summary');
@@ -287,15 +287,19 @@
       }
     }
     updateTodaySummary();
-    // Re-check at next midnight SGT
-    function msToMidnightSGT() {
+    // Schedule re-check at next midnight SGT
+    function scheduleNextMidnightUpdate() {
       const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
       const midnightSGT = new Date(now);
       midnightSGT.setDate(now.getDate() + 1);
       midnightSGT.setHours(0, 0, 0, 0);
-      return midnightSGT.getTime() - now.getTime();
+      const delay = midnightSGT.getTime() - now.getTime();
+      setTimeout(() => {
+        updateTodaySummary();
+        scheduleNextMidnightUpdate(); // Reschedule for the next midnight
+      }, delay);
     }
-    setTimeout(function tick() { updateTodaySummary(); setTimeout(tick, 86400000); }, msToMidnightSGT());
+    scheduleNextMidnightUpdate();
 
     // ── Recipe counter (header) ──
     const EMOJI = { chicken: '🍗', fish: '🐟', mains: '🍖', sides: '🥗', soup: '🥣' };
