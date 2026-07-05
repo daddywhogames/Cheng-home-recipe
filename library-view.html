@@ -257,36 +257,43 @@
 
   <script>
     // ── Dynamic "Today" summary ──
+    const MENU_START_DATE = new Date('2026-07-07T00:00:00+08:00'); // Menu starts Monday, July 7th SGT
     const MENU = {
-      1: { day: 'Mon', meals: 'Mince Meat & Prawn · Stir-fried Choi Sum' },
-      2: { day: 'Tue', meals: 'Fish Slice Soup + Macaroni · Steamed Green Beans' },
-      3: { day: 'Wed', meals: 'Mushroom Pasta · Roasted Cauliflower' },
-      4: { day: 'Thu', meals: 'Mirin Salmon Rice Balls · Steamed Edamame' },
-      5: { day: 'Fri', meals: 'Chicken Chop · Sweet Potato' }
+      0: { day: 'Mon', meals: 'Mince Meat & Prawn · Stir-fried Choi Sum' },
+      1: { day: 'Tue', meals: 'Fish Slice Soup + Macaroni · Steamed Green Beans' },
+      2: { day: 'Wed', meals: 'Mushroom Pasta · Roasted Cauliflower' },
+      3: { day: 'Thu', meals: 'Mirin Salmon Rice Balls · Steamed Edamame' },
+      4: { day: 'Fri', meals: 'Chicken Chop · Sweet Potato' }
     };
     function updateTodaySummary() {
       const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
-      const dow = now.getDay(); // 0=Sun, 1=Mon … 6=Sat
-      const entry = MENU[dow];
+      const diffTime = Math.abs(now - MENU_START_DATE);
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
       const el = document.getElementById('today-summary');
-      if (entry) {
+      const todayMenuIndex = diffDays;
+
+      if (todayMenuIndex >= 0 && todayMenuIndex < 5) { // Check if within Mon-Fri menu range
+        const entry = MENU[todayMenuIndex];
         el.textContent = 'Today · ' + entry.day + ': ' + entry.meals;
+        // Highlight today row in table
+        document.querySelectorAll('#weekly-menu tbody tr').forEach((tr, i) => {
+          // Each day has two rows (Lunch/Dinner), so highlight both if it's today.
+          tr.classList.toggle('today', i === (todayMenuIndex * 2) || i === (todayMenuIndex * 2 + 1));
+        });
       } else {
-        el.textContent = 'Weekend — see full week below ▾';
+        el.textContent = 'Weekend — see full week below ▾'; // Or outside menu range
+        document.querySelectorAll('#weekly-menu tbody tr').forEach(tr => tr.classList.remove('today'));
       }
-      // Highlight today row in table
-      document.querySelectorAll('#weekly-menu tbody tr').forEach((tr, i) => {
-        // Our menu starts Monday at index 0, so adjust DOW (1=Mon -> 0, 2=Tue -> 1, etc.)
-        const menuIndex = dow === 0 ? -1 : dow - 1; // Map Sunday (0) to -1 (no highlight)
-        // Each day has two rows (Lunch/Dinner), so highlight both if it's today.
-        tr.classList.toggle('today', i === (menuIndex * 2) || i === (menuIndex * 2 + 1));
-      });
     }
     updateTodaySummary();
     // Re-check at next midnight SGT
     function msToMidnightSGT() {
       const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
-      return ((23 - now.getHours()) * 3600 + (59 - now.getMinutes()) * 60 + (60 - now.getSeconds())) * 1000;
+      const midnightSGT = new Date(now);
+      midnightSGT.setDate(now.getDate() + 1);
+      midnightSGT.setHours(0, 0, 0, 0);
+      return midnightSGT.getTime() - now.getTime();
     }
     setTimeout(function tick() { updateTodaySummary(); setTimeout(tick, 86400000); }, msToMidnightSGT());
 
