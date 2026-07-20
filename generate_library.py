@@ -1,145 +1,210 @@
 #!/usr/bin/env python3
-from pathlib import Path
-from datetime import datetime
+"""Safely update the approved weekly menu in the existing Cheng's Kitchen page.
+
+This intentionally preserves the recipe-library markup and styling byte-for-byte.
+Use --preview for review. Use --write only after the approved diff is reviewed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import os
 import re
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlparse
 
-RECIPES_DIR = Path("/Users/djstd/.openclaw/workspace/recipes")
-OUTPUT_FILE = Path("/Users/djstd/.openclaw/workspace/library-view.html")
-CATEGORIES = {
-    "chicken": {"label": "🍗 Chicken", "color_var": "--chicken"},
-    "fish": {"label": "🐟 Fish & Seafood", "color_var": "--fish"},
-    "mains": {"label": "🍽️ Mains", "color_var": "--mains"},
-    "sides": {"label": "🥗 Sides", "color_var": "--sides"},
-    "inbox": {"label": "📥 Inbox", "color_var": "--inbox"},
-    "library": {"label": "📚 Library", "color_var": "--library"},
-}
 
-def get_recipe_info(md_file: Path):
-    content = md_file.read_text()
-    title_match = re.search(r"^#\s+(.+)$", content, re.M)
-    date_match = re.search(r"Date Added:\s*(\d{4}-\d{2}-\d{2})", content)
+ROOT = Path(__file__).resolve().parent
+MENU_FILE = ROOT / "weekly_menu.md"
+LIVE_PAGE = ROOT / "recipes" / "library-view.html"
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
+MEALS = ("Lunch", "Dinner")
 
-    title = title_match.group(1).strip() if title_match else md_file.stem.replace('-', ' ').replace('_', ' ').title()
-    date_added = date_match.group(1) if date_match else "unknown"
-    summary_match = re.search(r"Summary:\s*(.+)", content)
-    ingredients_match = re.search(r"Ingredients:\s*(.+)", content)
-    summary = summary_match.group(1).strip() if summary_match else ""
-    ingredients = ingredients_match.group(1).strip() if ingredients_match else ""
+DETAILS_RE = re.compile(
+    r'^[ \t]*<details\s+id=["\']weekly-menu["\'][^>]*>.*?</details>',
+    re.IGNORECASE | re.DOTALL | re.MULTILINE,
+)
+TIME_RE = re.compile(
+    r'<time\s+datetime=["\'][^"\']*["\']>Last updated:\s*.*?</time>',
+    re.IGNORECASE | re.DOTALL,
+)
+LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
-    return {"title": title, "date": date_added, "file": md_file.name, "summary": summary, "ingredients": ingredients}
 
-def parse_weekly_menu(menu_file_path: Path):
-    if not menu_file_path.exists():
-        return "Weekly menu not available", ""
+class MenuError(ValueError):
+    """Raised when the approved menu cannot be validated safely."""
 
-    content = menu_file_path.read_text()
-    menu_rows_html = []
-    today_summary = ""
-    
-    # Basic Markdown table parser
-    lines = content.split('\n')
-    header_line = ""
-    divider_line = ""
-    menu_data_lines = []
 
-    for line in lines:
-        if line.strip().startswith('|') and not header_line:
-            header_line = line
-        elif line.strip().startswith('|') and line.replace('-', '').strip() == '|':
-            divider_line = line
-        elif line.strip().startswith('|') and header_line and divider_line:
-            menu_data_lines.append(line)
+def clean_markdown(value: str) -> str:
+    return value.replace("**", "").strip()
 
-    today = datetime.now().strftime('%A') # e.g., Monday
 
-    for i, line in enumerate(menu_data_lines):
-        cells = [c.strip() for c in line.split('|') if c.strip()]
-        if not cells: continue
-
-        day = cells[0].replace('**', '').strip() # Remove markdown bolding
-        meal = cells[1].strip() if len(cells) > 1 else ""
-
-        row_class = "today" if day == today else ""
-        row_html = f'<tr class="{row_class}">'
-        for cell in cells:
-            row_html += f'<td>{cell}</td>'
-        row_html += '</tr>'
-        menu_rows_html.append(row_html)
-
-        if day == today and not today_summary:
-            today_summary = f"Today · {today[:3]}: {meal}"
-
-    return today_summary or "Weekly menu not set", '\n'.join(menu_rows_html)
-
-def generate_library_html():
-    # Add support for dynamically loading CSS variables for new categories if needed
-    # Currently, relying on style.css to define them, so no action needed here.
-
-    weekly_menu_summary, weekly_menu_rows_html = parse_weekly_menu(Path("/Users/djstd/.openclaw/workspace/weekly_menu.md"))
-    template_html = Path("/Users/djstd/.openclaw/workspace/templates/library-view-template.html").read_text() # Read a clean template
-
-    all_cards_html = []
-    total_recipes = 0
-    category_stats = {}
-
-    for folder_name, cat_info in CATEGORIES.items():
-        folder_path = RECIPES_DIR / folder_name
-        if not folder_path.exists():
-            continue
-
-        recipes_in_category = sorted(
-            [get_recipe_info(f) for f in folder_path.glob("*.md")],
-            key=lambda x: x["title"]
+def inline_html(value: str) -> str:
+    """Escape text and retain only safe http(s) Markdown links."""
+    value = clean_markdown(value)
+    pieces: list[str] = []
+    cursor = 0
+    for match in LINK_RE.finditer(value):
+        pieces.append(html.escape(value[cursor : match.start()]))
+        label, url = match.groups()
+        parsed = urlparse(url.strip())
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise MenuError(f"Unsafe or invalid recipe URL: {url}")
+        pieces.append(
+            f'<a href="{html.escape(url.strip(), quote=True)}">'
+            f"{html.escape(label.strip())}</a>"
         )
-        category_stats[folder_name] = len(recipes_in_category)
-        total_recipes += len(recipes_in_category)
+        cursor = match.end()
+    pieces.append(html.escape(value[cursor:]))
+    return "".join(pieces)
 
-        if recipes_in_category:
-            category_cards_html = []
-            for recipe in recipes_in_category:
-                card_html = f'''
-                <a href="recipes/{folder_name}/{recipe["file"]}" class="card-link">
-                    <div class="card" style="--ac: var({cat_info["color_var"]});">
-                        <h3 data-summary="{recipe["summary"]}" data-ingredients="{recipe["ingredients"]}">{recipe["title"]}</h3>
-                        <div class="meta">Added: {recipe["date"]}</div>
-                    </div>
-                </a>
-                '''
-                category_cards_html.append(card_html)
 
-            section_html = f'''
-            <div class="section">
-                <div class="sec-head">
-                    <div class="dot" style="background:var({cat_info["color_var"]});"></div>
-                    {cat_info["label"]} ({len(recipes_in_category)})
-                </div>
-                <div class="grid">
-                    {"".join(category_cards_html)}
-                </div>
-            </div>
-            '''
-            all_cards_html.append(section_html)
+def parse_menu(path: Path) -> tuple[str, list[dict[str, str]]]:
+    if not path.is_file():
+        raise MenuError(f"Menu file not found: {path}")
 
-    # Generate recipe counts and stats bar
-    stats_bar_parts = []
-    for folder_name, cat_info in CATEGORIES.items():
-        count = category_stats.get(folder_name, 0)
-        stats_bar_parts.append(f'''<div class="stat"><div class="n" style="color:var({cat_info["color_var"]})">{count}</div><div class="l">{cat_info["label"].split(' ')[-1]}</div></div>''')
-    recipe_counts_html = ''.join(stats_bar_parts) + f' <span class="total-recipes">Total: {total_recipes}</span>'
+    text = path.read_text(encoding="utf-8")
+    heading = re.search(r"^###\s+Weekly Menu\s*\(([^)]+)\)\s*$", text, re.MULTILINE)
+    if not heading:
+        raise MenuError("Expected heading: ### Weekly Menu (date range)")
+    week_label = heading.group(1).strip()
 
-    # Update header with last updated time and recipe counts
-    updated_datetime = datetime.now().strftime('%Y-%m-%d')
-    updated_text = datetime.now().strftime('%d %b %Y')
-    template_html = template_html.replace('[LAST_UPDATED_DATETIME]', updated_datetime)
-    template_html = template_html.replace('[LAST_UPDATED_TEXT]', updated_text)
-    template_html = template_html.replace('<!-- RECIPE_COUNTS_PLACEHOLDER -->', recipe_counts_html)
+    table_lines = [line.strip() for line in text.splitlines() if line.strip().startswith("|")]
+    if len(table_lines) < 3:
+        raise MenuError("Weekly menu Markdown table is missing")
 
-    # Inject recipe sections
-    template_html = template_html.replace('<!-- WEEKLY MENU ITEMS WILL BE INJECTED HERE BY SCRIPT -->', weekly_menu_rows_html)
-    template_html = template_html.replace('<!-- TODAY_SUMMARY_PLACEHOLDER -->', weekly_menu_summary)
+    headers = [clean_markdown(cell) for cell in table_lines[0].strip("|").split("|")]
+    expected = ["Day", "Meal", "Protein", "Fibre Vegetable", "Side Dish", "Carbohydrate / Soup"]
+    if headers != expected:
+        raise MenuError(f"Unexpected menu columns: {headers}")
 
-    OUTPUT_FILE.write_text(template_html)
-    print(f"✅ Generated library-view.html with {total_recipes} recipes")
+    rows: list[dict[str, str]] = []
+    current_day = ""
+    for line in table_lines[2:]:
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) != len(expected):
+            raise MenuError(f"Menu row has {len(cells)} cells instead of {len(expected)}: {line}")
+        if clean_markdown(cells[0]):
+            current_day = clean_markdown(cells[0])
+        if current_day not in WEEKDAYS:
+            continue
+        meal = clean_markdown(cells[1]).title()
+        if meal not in MEALS:
+            raise MenuError(f"{current_day} has unsupported meal type: {meal}")
+        rows.append(
+            {
+                "day": current_day,
+                "meal": meal,
+                "protein": cells[2],
+                "vegetable": cells[3],
+                "side": cells[4],
+                "carbohydrate": cells[5],
+            }
+        )
+
+    expected_pairs = [(day, meal) for day in WEEKDAYS for meal in MEALS]
+    actual_pairs = [(row["day"], row["meal"]) for row in rows]
+    if actual_pairs != expected_pairs:
+        raise MenuError(f"Expected Monday-Friday lunch and dinner in order; found: {actual_pairs}")
+
+    return week_label, rows
+
+
+def render_details(week_label: str, rows: list[dict[str, str]]) -> str:
+    rendered_rows = []
+    for row in rows:
+        meal_details = (
+            f'<strong>{inline_html(row["protein"])}</strong>'
+            f'<span class="note">Vegetable/fibre: {inline_html(row["vegetable"])}</span>'
+            f'<span class="note">Carbohydrate: {inline_html(row["carbohydrate"])}</span>'
+            f'<span class="note">Side: {inline_html(row["side"])}</span>'
+        )
+        rendered_rows.append(
+            f'          <tr><td>{html.escape(row["day"])} — {html.escape(row["meal"])}</td>'
+            f"<td>{meal_details}</td></tr>"
+        )
+
+    summary = f"Week of {html.escape(week_label)} — tap to expand"
+    return "\n".join(
+        [
+            '  <details id="weekly-menu">',
+            f"    <summary>{summary}</summary>",
+            '    <div class="menu-inner">',
+            "      <table>",
+            "        <thead><tr><th>Day / meal</th><th>Menu</th></tr></thead>",
+            "        <tbody>",
+            *rendered_rows,
+            "        </tbody>",
+            "      </table>",
+            "    </div>",
+            "  </details>",
+        ]
+    )
+
+
+def build_page(source: str, week_label: str, rows: list[dict[str, str]]) -> str:
+    if len(DETAILS_RE.findall(source)) != 1:
+        raise MenuError("Expected exactly one weekly-menu section in the live page")
+    result = DETAILS_RE.sub(render_details(week_label, rows), source, count=1)
+    updated = datetime.now().astimezone()
+    updated_markup = (
+        f'<time datetime="{updated:%Y-%m-%d}">'
+        f"Last updated: {updated.day} {updated:%B %Y}</time>"
+    )
+    if len(TIME_RE.findall(result)) != 1:
+        raise MenuError("Expected exactly one last-updated time in the live page")
+    result = TIME_RE.sub(updated_markup, result, count=1)
+
+    if result.count('id="weekly-menu"') != 1:
+        raise MenuError("Generated page must contain exactly one weekly-menu section")
+    if result.count("<tbody>") < 1 or len(re.findall(r"<tr><td>.*? — (?:Lunch|Dinner)</td>", result)) != 10:
+        raise MenuError("Generated page does not contain exactly ten weekday meal rows")
+    if "RECIPE_SECTIONS_INJECTED_HERE" in result or "WEEKLY MENU ITEMS WILL BE INJECTED" in result:
+        raise MenuError("Unresolved template placeholder detected")
+    if "<main id=\"recipe-library\">" not in result:
+        raise MenuError("Recipe library content was lost")
+    return result
+
+
+def atomic_write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, path)
+    except Exception:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true", help="validate without writing")
+    mode.add_argument("--preview", type=Path, help="write a review preview to this path")
+    mode.add_argument("--write", action="store_true", help="atomically update the live repository file")
+    args = parser.parse_args()
+
+    week_label, rows = parse_menu(MENU_FILE)
+    source = LIVE_PAGE.read_text(encoding="utf-8")
+    result = build_page(source, week_label, rows)
+
+    if args.preview:
+        atomic_write(args.preview.resolve(), result)
+        print(f"PREVIEW: {args.preview.resolve()}")
+    elif args.write:
+        atomic_write(LIVE_PAGE, result)
+        print(f"UPDATED: {LIVE_PAGE}")
+    else:
+        print(f"VALID: {len(rows)} meals for {week_label}; no files changed")
+    return 0
+
 
 if __name__ == "__main__":
-    generate_library_html()
+    raise SystemExit(main())
