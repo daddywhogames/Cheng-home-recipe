@@ -5,12 +5,19 @@ Recipe Bot maintains this repository through review branches. It must not commit
 ## Safe update sequence
 
 1. Read the approved recipe library and current website files.
-2. Prepare the smallest necessary change on a dated branch beginning with `recipe/`.
-3. Show the proposed files, exact differences, expected website impact, validation results, and rollback method to Home Manager.
-4. Wait for the exact approval phrase `APPROVE RECIPE LIBRARY UPDATE` before pushing the reviewed branch.
-5. Use a pull request for review. Do not merge or publish automatically.
-6. Wait for the separate phrase `APPROVE CHENG'S KITCHEN WEBSITE UPDATE` before any approved website publication step.
-7. Verify the live site before reporting `PUBLISHED`.
+2. Save the proposed modern 9-column menu to `weekly_menu.md` and run `python3 menu_validator.py --check-links --json`. A nonzero exit, any validation error, or missing evidence blocks branch creation.
+3. Run `python3 generate_library.py --preview <outside-repository-preview-path>` only after validation passes.
+4. Prepare the smallest necessary change on a dated branch beginning with `recipe/`.
+5. Show the proposed files, exact differences, validator JSON evidence, expected website impact, preview, and rollback method.
+6. Use a pull request for review. Do not merge or publish automatically.
+7. Wait for `APPROVE CHENG'S KITCHEN WEBSITE UPDATE` before publication.
+8. Verify the live site before reporting `PUBLISHED`.
+
+## Required modern menu columns
+
+`Day | Meal | Main protein | Vegetable/fiber | Carbohydrate | Side dish | Recipe source | Packing notes | Status`
+
+The validator enforces exactly ten weekday meals, new dishes only on Tuesday and Friday dinners, required bento lunches, complete components, exact status labels, real local library files, rejection of incomplete/unverified library sources, proposed-side labels, and reachable external sources for new dishes.
 
 ## Protected controls
 

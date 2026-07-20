@@ -1,0 +1,36 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from generate_library import parse_menu
+
+
+class ModernGeneratorCompatibilityTests(unittest.TestCase):
+    def test_modern_nine_column_menu_parses(self):
+        base = "https://daddywhogames.github.io/Cheng-home-recipe/recipes/"
+        main = base + "fish/Mirin%20Salmon%20Rice%20Balls.html"
+        side = base + "sides/broccoli-blanched-sesame-oil-justonecookbook.html"
+        lines = [
+            "### Weekly Menu for Week of 20 July 2026", "",
+            "| Day | Meal | Main protein | Vegetable/fiber | Carbohydrate | Side dish | Recipe source | Packing notes | Status |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        ]
+        for day in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday"):
+            for meal in ("Lunch", "Dinner"):
+                new = day in ("Tuesday", "Friday") and meal == "Dinner"
+                source = "[New](https://example.com/new)" if new else f"[Main]({main})"
+                status = "NEW DISH — NOT YET APPROVED" if new else "APPROVED LIBRARY RECIPE"
+                packing = "Bento-ready" if meal == "Lunch" and day != "Tuesday" else "Not required"
+                lines.append(
+                    f"| {day} | {meal} | [Main]({main}) | [Veg]({side}) | Rice | [Side]({side}) | {source} | {packing} | {status} |"
+                )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "weekly_menu.md"
+            path.write_text("\n".join(lines) + "\n")
+            week, rows = parse_menu(path)
+        self.assertEqual("20 July 2026", week)
+        self.assertEqual(10, len(rows))
+
+
+if __name__ == "__main__":
+    unittest.main()

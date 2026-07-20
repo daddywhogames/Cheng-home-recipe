@@ -15,6 +15,10 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
+
+from menu_validator import HEADERS as MODERN_HEADERS
+from menu_validator import validate_document
 
 
 ROOT = Path(__file__).resolve().parent
@@ -28,7 +32,7 @@ DETAILS_RE = re.compile(
     re.IGNORECASE | re.DOTALL | re.MULTILINE,
 )
 TIME_RE = re.compile(
-    r'<time\s+datetime=["\'][^"\']*["\']>Last updated:\s*.*?</time>',
+    r'<time\s+datetime=["\'][^"\']*["\']>(?:Last updated|Most recent update):\s*.*?</time>',
     re.IGNORECASE | re.DOTALL,
 )
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
@@ -67,16 +71,37 @@ def parse_menu(path: Path) -> tuple[str, list[dict[str, str]]]:
         raise MenuError(f"Menu file not found: {path}")
 
     text = path.read_text(encoding="utf-8")
-    heading = re.search(r"^###\s+Weekly Menu\s*\(([^)]+)\)\s*$", text, re.MULTILINE)
+    heading = re.search(
+        r"^###\s+Weekly Menu(?:\s+for Week of\s+(.+?)|\s*\(([^)]+)\))\s*$",
+        text,
+        re.MULTILINE | re.IGNORECASE,
+    )
     if not heading:
-        raise MenuError("Expected heading: ### Weekly Menu (date range)")
-    week_label = heading.group(1).strip()
+        raise MenuError("Expected a dated Weekly Menu heading")
+    week_label = next(group for group in heading.groups() if group).strip()
 
     table_lines = [line.strip() for line in text.splitlines() if line.strip().startswith("|")]
     if len(table_lines) < 3:
         raise MenuError("Weekly menu Markdown table is missing")
 
     headers = [clean_markdown(cell) for cell in table_lines[0].strip("|").split("|")]
+    modern = list(MODERN_HEADERS)
+    if headers == modern:
+        document, report = validate_document(path, ROOT, check_links=False)
+        if not report["valid"]:
+            raise MenuError("Modern menu validation failed: " + "; ".join(report["errors"]))
+        return document.week_label, [
+            {
+                "day": clean_markdown(row["Day"]),
+                "meal": clean_markdown(row["Meal"]).title(),
+                "protein": row["Main protein"],
+                "vegetable": row["Vegetable/fiber"],
+                "side": row["Side dish"],
+                "carbohydrate": row["Carbohydrate"],
+            }
+            for row in document.rows
+        ]
+
     expected = ["Day", "Meal", "Protein", "Fibre Vegetable", "Side Dish", "Carbohydrate / Soup"]
     if headers != expected:
         raise MenuError(f"Unexpected menu columns: {headers}")
@@ -149,10 +174,10 @@ def build_page(source: str, week_label: str, rows: list[dict[str, str]]) -> str:
     if len(DETAILS_RE.findall(source)) != 1:
         raise MenuError("Expected exactly one weekly-menu section in the live page")
     result = DETAILS_RE.sub(render_details(week_label, rows), source, count=1)
-    updated = datetime.now().astimezone()
+    updated = datetime.now(ZoneInfo("Asia/Singapore"))
     updated_markup = (
         f'<time datetime="{updated:%Y-%m-%d}">'
-        f"Last updated: {updated.day} {updated:%B %Y}</time>"
+        f"Most recent update: {updated.day} {updated:%B %Y}</time>"
     )
     if len(TIME_RE.findall(result)) != 1:
         raise MenuError("Expected exactly one last-updated time in the live page")
