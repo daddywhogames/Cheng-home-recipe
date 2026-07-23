@@ -39,6 +39,10 @@ class ModernGeneratorCompatibilityTests(unittest.TestCase):
         page = LIVE_PAGE.read_text(encoding="utf-8")
         self.assertNotIn('.md"', page)
         self.assertNotIn("chicken/reel-", page)
+        self.assertNotIn('class="card-link"', page)
+        self.assertNotIn("\\n", page)
+        self.assertEqual(1, page.count('<main id="recipe-library">'))
+        self.assertEqual(1, page.count("</html>"))
         for reel_id in (
             "DE7JVZPysPm",
             "DT232oHkjB_",
