@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from generate_library import parse_menu, render_details
+from generate_library import LIVE_PAGE, parse_menu, render_details
 
 
 class ModernGeneratorCompatibilityTests(unittest.TestCase):
@@ -34,6 +34,18 @@ class ModernGeneratorCompatibilityTests(unittest.TestCase):
         rendered = render_details(week, rows)
         self.assertIn('<a href="https://example.com/new">New</a>', rendered)
         self.assertEqual(2, rendered.count('href="https://example.com/new"'))
+
+    def test_published_library_uses_working_recipe_links(self):
+        page = LIVE_PAGE.read_text(encoding="utf-8")
+        self.assertNotIn('.md"', page)
+        self.assertNotIn("chicken/reel-", page)
+        for reel_id in (
+            "DE7JVZPysPm",
+            "DT232oHkjB_",
+            "DSCv42iD2rJ",
+            "DTIm_yuAKMJ",
+        ):
+            self.assertIn(f"https://www.instagram.com/reel/{reel_id}/", page)
 
 
 if __name__ == "__main__":
