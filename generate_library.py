@@ -98,6 +98,8 @@ def parse_menu(path: Path) -> tuple[str, list[dict[str, str]]]:
                 "vegetable": row["Vegetable/fiber"],
                 "side": row["Side dish"],
                 "carbohydrate": row["Carbohydrate"],
+                "source": row["Recipe source"],
+                "status": row["Status"],
             }
             for row in document.rows
         ]
@@ -141,8 +143,11 @@ def parse_menu(path: Path) -> tuple[str, list[dict[str, str]]]:
 def render_details(week_label: str, rows: list[dict[str, str]]) -> str:
     rendered_rows = []
     for row in rows:
+        protein = row["protein"]
+        source = row.get("source", "")
+        primary = protein if LINK_RE.search(protein) else source if LINK_RE.search(source) else protein
         meal_details = (
-            f'<strong>{inline_html(row["protein"])}</strong>'
+            f"<strong>{inline_html(primary)}</strong>"
             f'<span class="note">Vegetable/fibre: {inline_html(row["vegetable"])}</span>'
             f'<span class="note">Carbohydrate: {inline_html(row["carbohydrate"])}</span>'
             f'<span class="note">Side: {inline_html(row["side"])}</span>'
