@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from generate_library import parse_menu
+from generate_library import parse_menu, render_details
 
 
 class ModernGeneratorCompatibilityTests(unittest.TestCase):
@@ -19,10 +19,11 @@ class ModernGeneratorCompatibilityTests(unittest.TestCase):
             for meal in ("Lunch", "Dinner"):
                 new = day in ("Tuesday", "Friday") and meal == "Dinner"
                 source = "[New](https://example.com/new)" if new else f"[Main]({main})"
+                protein = "New main" if new else f"[Main]({main})"
                 status = "NEW DISH — NOT YET APPROVED" if new else "APPROVED LIBRARY RECIPE"
                 packing = "Bento-ready" if meal == "Lunch" and day != "Tuesday" else "Not required"
                 lines.append(
-                    f"| {day} | {meal} | [Main]({main}) | [Veg]({side}) | Rice | [Side]({side}) | {source} | {packing} | {status} |"
+                    f"| {day} | {meal} | {protein} | [Veg]({side}) | Rice | [Side]({side}) | {source} | {packing} | {status} |"
                 )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "weekly_menu.md"
@@ -30,6 +31,9 @@ class ModernGeneratorCompatibilityTests(unittest.TestCase):
             week, rows = parse_menu(path)
         self.assertEqual("20 July 2026", week)
         self.assertEqual(10, len(rows))
+        rendered = render_details(week, rows)
+        self.assertIn('<a href="https://example.com/new">New</a>', rendered)
+        self.assertEqual(2, rendered.count('href="https://example.com/new"'))
 
 
 if __name__ == "__main__":
