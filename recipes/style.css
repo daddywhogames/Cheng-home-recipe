@@ -113,6 +113,21 @@ body {
 
 .menu-inner { padding: var(--space-md) var(--space-lg) var(--space-lg); }
 
+#menu-view-toggle {
+  display: block;
+  margin: var(--space-md) auto 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+#menu-view-toggle[hidden] { display: none; }
+
 #weekly-menu table {
   width: 100%;
   border-collapse: collapse;

@@ -141,6 +141,11 @@ def parse_menu(path: Path) -> tuple[str, list[dict[str, str]]]:
 
 
 def render_details(week_label: str, rows: list[dict[str, str]]) -> str:
+    try:
+        week_start = datetime.strptime(week_label, "%d %B %Y").strftime("%Y-%m-%d")
+    except ValueError as exc:
+        raise MenuError(f"Expected week date like '27 July 2026'; found: {week_label}") from exc
+
     rendered_rows = []
     for row in rows:
         protein = row["protein"]
@@ -153,15 +158,16 @@ def render_details(week_label: str, rows: list[dict[str, str]]) -> str:
             f'<span class="note">Side: {inline_html(row["side"])}</span>'
         )
         rendered_rows.append(
-            f'          <tr><td>{html.escape(row["day"])} — {html.escape(row["meal"])}</td>'
+            f'          <tr data-day="{html.escape(row["day"])}">'
+            f'<td>{html.escape(row["day"])} — {html.escape(row["meal"])}</td>'
             f"<td>{meal_details}</td></tr>"
         )
 
     summary = f"Week of {html.escape(week_label)} — tap to expand"
     return "\n".join(
         [
-            '  <details id="weekly-menu">',
-            f"    <summary>{summary}</summary>",
+            f'  <details id="weekly-menu" data-week-start="{week_start}">',
+            f'    <summary><span id="menu-summary">{summary}</span></summary>',
             '    <div class="menu-inner">',
             "      <table>",
             "        <thead><tr><th>Day / meal</th><th>Menu</th></tr></thead>",
@@ -169,6 +175,7 @@ def render_details(week_label: str, rows: list[dict[str, str]]) -> str:
             *rendered_rows,
             "        </tbody>",
             "      </table>",
+            '      <button id="menu-view-toggle" type="button" hidden>Show full week</button>',
             "    </div>",
             "  </details>",
         ]
@@ -190,7 +197,9 @@ def build_page(source: str, week_label: str, rows: list[dict[str, str]]) -> str:
 
     if result.count('id="weekly-menu"') != 1:
         raise MenuError("Generated page must contain exactly one weekly-menu section")
-    if result.count("<tbody>") < 1 or len(re.findall(r"<tr><td>.*? — (?:Lunch|Dinner)</td>", result)) != 10:
+    if result.count("<tbody>") < 1 or len(
+        re.findall(r'<tr data-day="[^"]+"><td>.*? — (?:Lunch|Dinner)</td>', result)
+    ) != 10:
         raise MenuError("Generated page does not contain exactly ten weekday meal rows")
     if "RECIPE_SECTIONS_INJECTED_HERE" in result or "WEEKLY MENU ITEMS WILL BE INJECTED" in result:
         raise MenuError("Unresolved template placeholder detected")
