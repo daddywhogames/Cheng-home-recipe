@@ -17,8 +17,8 @@
     <p><time datetime="[LAST_UPDATED_DATETIME]">Last updated: [LAST_UPDATED_TEXT]</time></p>
   </header>
 
-  <details id="weekly-menu">
-    <summary id="today-summary"><!-- TODAY_SUMMARY_PLACEHOLDER --></summary>
+  <details id="weekly-menu" data-week-start="[WEEK_START_ISO]">
+    <summary><span id="menu-summary"><!-- TODAY_SUMMARY_PLACEHOLDER --></span></summary>
     <div class="menu-inner">
       <table>
         <thead><tr><th>Day</th><th>Meal</th><th>Protein</th><th>Fibre Vegetable</th><th>Side Dish</th><th>Carbohydrate / Soup</th></tr></thead>
@@ -26,6 +26,7 @@
           <!-- WEEKLY MENU ITEMS WILL BE INJECTED HERE BY SCRIPT -->
         </tbody>
       </table>
+      <button id="menu-view-toggle" type="button" hidden>Show full week</button>
     </div>
   </details>
 
@@ -51,6 +52,58 @@
       parts.push(`${emoticon} ${cat} (${count})`);
     });
     document.getElementById('recipe-counts').textContent = parts.join(' · ') + ` — Total: ${total}`;
+
+    // Show today's lunch and dinner first when this is the current Singapore week.
+    const weeklyMenu = document.getElementById('weekly-menu');
+    const menuSummary = document.getElementById('menu-summary');
+    const menuToggle = document.getElementById('menu-view-toggle');
+    const menuRows = Array.from(weeklyMenu.querySelectorAll('tbody tr[data-day]'));
+    const singaporeParts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Singapore',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'long'
+      }).formatToParts(new Date()).map(part => [part.type, part.value])
+    );
+    const singaporeDate = `${singaporeParts.year}-${singaporeParts.month}-${singaporeParts.day}`;
+    const weekStart = weeklyMenu.dataset.weekStart;
+    const dayOffset = Math.round(
+      (Date.parse(`${singaporeDate}T00:00:00Z`) - Date.parse(`${weekStart}T00:00:00Z`))
+      / 86400000
+    );
+    const todayRows = menuRows.filter(row => row.dataset.day === singaporeParts.weekday);
+
+    if (dayOffset >= 0 && dayOffset <= 4 && todayRows.length === 2) {
+      let fullWeekVisible = false;
+      const showToday = () => {
+        menuRows.forEach(row => {
+          const isToday = row.dataset.day === singaporeParts.weekday;
+          row.hidden = !isToday;
+          row.classList.toggle('today', isToday);
+        });
+        menuToggle.textContent = 'Show full week';
+        fullWeekVisible = false;
+      };
+      const showFullWeek = () => {
+        menuRows.forEach(row => { row.hidden = false; });
+        menuToggle.textContent = "Show today's menu";
+        fullWeekVisible = true;
+      };
+      const meals = todayRows.map(row => {
+        const meal = row.cells[0].textContent.split('—').pop().trim();
+        const dish = row.querySelector('strong').textContent.trim();
+        return `${meal}: ${dish}`;
+      });
+      menuSummary.textContent = `Today · ${singaporeParts.weekday} · ${meals.join(' · ')}`;
+      menuToggle.hidden = false;
+      menuToggle.addEventListener('click', () => {
+        if (fullWeekVisible) showToday();
+        else showFullWeek();
+      });
+      showToday();
+    }
 
     // Tooltip on hover / focus / touch
     let activeTooltip = null;
